@@ -1,0 +1,83 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct node
+{
+    char data;
+    struct node *left;
+    struct node *right;
+};
+
+int reg = 1;
+struct node* newnode(char data, struct node *left,
+                     struct node *right)
+{
+    struct node *p =
+        (struct node*)malloc(sizeof(struct node));
+
+    p->data = data;
+    p->left = left;
+    p->right = right;
+
+    return p;
+}
+int generate(struct node *root)
+{
+    if(root == NULL)
+        return 0;
+
+    if(root->left == NULL && root->right == NULL)
+    {
+        int r = reg++;
+        printf("LOAD %c, R%d\n", root->data, r);
+        return r;
+    }
+
+    int r1 = generate(root->left);
+    int r2 = generate(root->right);
+
+    if(root->data == '+')
+        printf("ADD R%d, R%d\n", r1, r2);
+
+    else if(root->data == '-')
+        printf("SUB R%d, R%d\n", r1, r2);
+
+    else if(root->data == '*')
+        printf("MUL R%d, R%d\n", r1, r2);
+
+    else if(root->data == '/')
+        printf("DIV R%d, R%d\n", r1, r2);
+
+    return r1;
+}
+
+int main()
+{
+    /*
+          +
+         / \
+        a   *
+           / \
+          b   c
+    */
+
+    struct node *a = newnode('a', NULL, NULL);
+    struct node *b = newnode('b', NULL, NULL);
+    struct node *c = newnode('c', NULL, NULL);
+
+    struct node *mul = newnode('*', b, c);
+    struct node *root = newnode('+', a, mul);
+
+    printf("Machine Code:\n");
+
+    generate(root);
+
+    return 0;
+}
+
+
+o/p command :-
+save file as machinecode.c
+
+gcc machinecode.c -o machinecode
+./machinecode
