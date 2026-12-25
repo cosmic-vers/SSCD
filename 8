@@ -1,0 +1,143 @@
+
+#include <stdio.h>
+#include <string.h>
+
+char a[100], stk[100];
+int top = -1;
+
+void display(char action[], int pos)
+{
+    printf("\n%-15s %-20s %s", 
+           stk, a + pos, action);
+}
+
+void check(int pos)
+{
+    int changed;
+
+    do
+    {
+        changed = 0;
+
+        // Reduce id to E
+        if (top >= 1 &&
+            stk[top - 1] == 'i' &&
+            stk[top] == 'd')
+        {
+            stk[top - 1] = 'E';
+            top--;
+            stk[top + 1] = '\0';
+
+            display("REDUCE TO E", pos);
+            changed = 1;
+        }
+
+        // Reduce (E) to E
+        else if (top >= 2 &&
+                 stk[top - 2] == '(' &&
+                 stk[top - 1] == 'E' &&
+                 stk[top] == ')')
+        {
+            top -= 2;
+            stk[top] = 'E';
+            stk[top + 1] = '\0';
+
+            display("REDUCE TO E", pos);
+            changed = 1;
+        }
+
+        // Reduce E*E to E
+        else if (top >= 2 &&
+                 stk[top - 2] == 'E' &&
+                 stk[top - 1] == '*' &&
+                 stk[top] == 'E')
+        {
+            top -= 2;
+            stk[top] = 'E';
+            stk[top + 1] = '\0';
+
+            display("REDUCE TO E", pos);
+            changed = 1;
+        }
+
+        // Reduce E+E to E
+        else if (top >= 2 &&
+                 stk[top - 2] == 'E' &&
+                 stk[top - 1] == '+' &&
+                 stk[top] == 'E')
+        {
+            top -= 2;
+            stk[top] = 'E';
+            stk[top + 1] = '\0';
+
+            display("REDUCE TO E", pos);
+            changed = 1;
+        }
+
+    } while (changed);
+}
+
+int main()
+{
+    int i, n;
+
+    printf("GRAMMAR is E->E+E\n");
+    printf("             E->E*E\n");
+    printf("             E->(E)\n");
+    printf("             E->id\n");
+
+    printf("\nEnter input string:\n");
+    fgets(a, sizeof(a), stdin);
+
+    a[strcspn(a, "\n")] = '\0';
+    n = strlen(a);
+
+    stk[0] = '\0';
+
+    printf("\nStack          Input                Action");
+
+    for (i = 0; i < n; i++)
+    {
+        if (a[i] == ' ')
+            continue;
+
+        if (a[i] == 'i' && a[i + 1] == 'd')
+        {
+            stk[++top] = 'i';
+            stk[++top] = 'd';
+            stk[top + 1] = '\0';
+
+            a[i] = ' ';
+            a[i + 1] = ' ';
+
+            display("SHIFT id", i + 2);
+            i++;
+
+            check(i + 1);
+        }
+        else if (a[i] == '+' || a[i] == '*' ||
+                 a[i] == '(' || a[i] == ')')
+        {
+            stk[++top] = a[i];
+            stk[top + 1] = '\0';
+
+            a[i] = ' ';
+
+            display("SHIFT symbol", i + 1);
+
+            check(i + 1);
+        }
+        else
+        {
+            printf("\nInvalid symbol in input!");
+            return 0;
+        }
+    }
+
+    if (top == 0 && stk[0] == 'E')
+        printf("\n\nInput string ACCEPTED\n");
+    else
+        printf("\n\nInput string REJECTED\n");
+
+    return 0;
+}
