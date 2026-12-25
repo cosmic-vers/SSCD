@@ -1,30 +1,35 @@
 b. Program to count the numbers of comment lines in a given C program. Also eliminate them    and copy the resulting program into separate file. 
 
 %{
-    #include <stdio.h>
-    int com = 0;
+#include <stdio.h>
+int com = 0;
 %}
 
 %%
-"/\\*"([^*]|\*+[^*/])*"\\*/"    {
-                                    com++;
-                                    fprintf(yyout, " ");
-                                }
+"/*"([^*]|\*+[^*/])*\*+"/"    {
+                                  com++;
+                                  fprintf(yyout, " ");
+                               }
 
-.|\n                            { }
+.|\n                          { ECHO; }
 %%
-
 int main()
 {
-    printf("Write a C program\n");
-
+    printf("Enter a C program:\n");
     yyout = fopen("output", "w");
+    if (yyout == NULL)
+    {
+        printf("File opening error!\n");
+        return 1;
+    }
     yylex();
-
-    printf("comment = %d\n", com);
-
+    printf("Comments = %d\n", com);
     fclose(yyout);
     return 0;
+}
+int yywrap()
+{
+    return 1;
 }
 
  lex Prg1B.l  cc lex.yy.c  -ll [student@localhost ~]# ./a.out Write a c program #include<stdio.h> int main() { // Simple Program Printf(“ Hii ”); } Ctrl +d Comment=1 
