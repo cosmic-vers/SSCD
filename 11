@@ -1,0 +1,180 @@
+
+#include <stdio.h>
+#include <string.h>
+
+char stack[100], input[100];
+int top = -1, i = 0;
+
+char precedence[6][6] = {
+    {'>', '<', '<', '<', '>', '>'},
+    {'>', '>', '<', '<', '>', '>'},
+    {'>', '>', 'x', 'x', '>', '>'},
+    {'<', '<', '<', '<', '=', 'x'},
+    {'>', '>', 'x', 'x', '>', '>'},
+    {'<', '<', '<', '<', 'x', '='}
+};
+
+int index(char symbol)
+{
+    switch(symbol)
+    {
+        case '+': return 0;
+        case '*': return 1;
+        case 'i': return 2;
+        case '(': return 3;
+        case ')': return 4;
+        case '$': return 5;
+    }
+    return -1;
+}
+
+void push(char symbol)
+{
+    stack[++top] = symbol;
+    stack[top + 1] = '\0';
+}
+
+char topTerminal()
+{
+    int j = top;
+
+    while(j >= 0)
+    {
+        if(index(stack[j]) != -1)
+            return stack[j];
+
+        j--;
+    }
+
+    return '$';
+}
+
+int reduce()
+{
+    // E -> i
+    if(top >= 0 && stack[top] == 'i')
+    {
+        stack[top] = 'E';
+        return 1;
+    }
+
+    // E -> E+E
+    if(top >= 2 &&
+       stack[top-2] == 'E' &&
+       stack[top-1] == '+' &&
+       stack[top] == 'E')
+    {
+        top -= 2;
+        stack[top] = 'E';
+        stack[top+1] = '\0';
+        return 1;
+    }
+
+    // E -> E*E
+    if(top >= 2 &&
+       stack[top-2] == 'E' &&
+       stack[top-1] == '*' &&
+       stack[top] == 'E')
+    {
+        top -= 2;
+        stack[top] = 'E';
+        stack[top+1] = '\0';
+        return 1;
+    }
+
+    // E -> (E)
+    if(top >= 2 &&
+       stack[top-2] == '(' &&
+       stack[top-1] == 'E' &&
+       stack[top] == ')')
+    {
+        top -= 2;
+        stack[top] = 'E';
+        stack[top+1] = '\0';
+        return 1;
+    }
+
+    return 0;
+}
+
+int main()
+{
+    char a, b;
+    int r1, r2;
+    int n;
+
+    printf("Enter the input string: ");
+    scanf("%99s", input);
+
+    n = strlen(input);
+
+    if(n == 0 || n >= 99)
+    {
+        printf("Invalid input\n");
+        return 0;
+    }
+
+    for(i = 0; i < n; i++)
+    {
+        if(index(input[i]) < 0 || input[i] == '$')
+        {
+            printf("Invalid symbol\n");
+            return 0;
+        }
+    }
+
+    strcat(input, "$");
+
+    i = 0;
+    push('$');
+
+    printf("\nStack\tInput\tAction\n");
+
+    while(1)
+    {
+        a = topTerminal();
+        b = input[i];
+
+        r1 = index(a);
+        r2 = index(b);
+
+        if(r1 == -1 || r2 == -1)
+        {
+            printf("Invalid string\n");
+            break;
+        }
+
+        if(a == '$' && b == '$' &&
+           top == 1 && stack[1] == 'E')
+        {
+            printf("%s\t%s\tAccept\n", stack, input+i);
+            break;
+        }
+
+        if(precedence[r1][r2] == '<' ||
+           precedence[r1][r2] == '=')
+        {
+            push(b);
+            i++;
+
+            printf("%s\t%s\tShift\n", stack, input+i);
+        }
+        else if(precedence[r1][r2] == '>')
+        {
+            if(!reduce())
+            {
+                printf("\nInvalid string\n");
+                break;
+            }
+
+            printf("%s\t%s\tReduce\n", stack, input+i);
+        }
+        else
+        {
+            printf("\nInvalid string\n");
+            break;
+        }
+    }
+
+    return 0;
+}
