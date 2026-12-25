@@ -1,7 +1,8 @@
 a. Program to count the number of characters, words, spaces and lines in a given input file. 
 
 %{
-    int cc = 0, wc = 0, sc = 0, lc = 0;
+#include <stdio.h>
+int cc = 0, wc = 0, sc = 0, lc = 0;
 %}
 
 %%
@@ -10,18 +11,19 @@ a. Program to count the number of characters, words, spaces and lines in a given
 [\n]            { lc++; cc++; }
 [\t]            { sc += 8; cc++; }
 %%
-
 int main()
 {
     char fname[20];
-
     printf("Enter a filename:\n");
     scanf("%19s", fname);
-
     yyin = fopen(fname, "r");
+    if (yyin == NULL)
+    {
+        printf("File not found!\n");
+        return 1;
+    }
     yylex();
     fclose(yyin);
-
     printf("The no. of characters = %d\n", cc);
     printf("The no. of spaces = %d\n", sc);
     printf("The no. of words = %d\n", wc);
