@@ -2,137 +2,102 @@
 #include <stdio.h>
 #include <string.h>
 
-char a[100], stk[100];
-int top = -1;
-
-void display(char action[], int pos)
+int extract(char s[], int i, char d[])
 {
-    printf("\n%-15s %-20s %s",
-           stk, a + pos, action);
+    int k = 0;
+
+    while (s[i] != '(' && s[i] != '\0')
+        i++;
+
+    if (s[i] == '\0')
+        return -1;
+
+    i++;
+
+    while (s[i] != ')' && s[i] != '\0')
+        d[k++] = s[i++];
+
+    if (s[i] == '\0')
+        return -1;
+
+    d[k] = '\0';
+
+    return i;
 }
 
-void check(int pos)
+void gen(char B[], char S1[], char S2[], int e)
 {
-    int changed;
+    int Bt = 101, Bf = 102, Sn = 103;
 
-    do
+    printf("\n\tif %s goto %d", B, Bt);
+    printf("\n\tgoto %d", Bf);
+    printf("\n%d:%s", Bt, S1);
+
+    if (!e)
     {
-        changed = 0;
-
-        // E -> id
-        if (top >= 1 &&
-            stk[top - 1] == 'i' &&
-            stk[top] == 'd')
-        {
-            stk[top - 1] = 'E';
-            top--;
-            stk[top + 1] = '\0';
-
-            display("REDUCE TO E", pos);
-            changed = 1;
-        }
-
-        // E -> (E)
-        else if (top >= 2 &&
-                 stk[top - 2] == '(' &&
-                 stk[top - 1] == 'E' &&
-                 stk[top] == ')')
-        {
-            top -= 2;
-            stk[top] = 'E';
-            stk[top + 1] = '\0';
-
-            display("REDUCE TO E", pos);
-            changed = 1;
-        }
-
-        // E -> E*E
-        else if (top >= 2 &&
-                 stk[top - 2] == 'E' &&
-                 stk[top - 1] == '*' &&
-                 stk[top] == 'E')
-        {
-            top -= 2;
-            stk[top] = 'E';
-            stk[top + 1] = '\0';
-
-            display("REDUCE TO E", pos);
-            changed = 1;
-        }
-
-        // E -> E+E
-        else if (top >= 2 &&
-                 stk[top - 2] == 'E' &&
-                 stk[top - 1] == '+' &&
-                 stk[top] == 'E')
-        {
-            top -= 2;
-            stk[top] = 'E';
-            stk[top + 1] = '\0';
-
-            display("REDUCE TO E", pos);
-            changed = 1;
-        }
-
-    } while (changed);
+        printf("\n%d\n", Bf);
+    }
+    else
+    {
+        printf("\n\tgoto %d", Sn);
+        printf("\n%d:%s", Bf, S2);
+        printf("\n%d\n", Sn);
+    }
 }
 
 int main()
 {
-    int i, n;
+    char stmt[60], B[30], S1[30], S2[30];
+    int i, flag = 0;
 
-    printf("GRAMMAR is E->E+E\n");
-    printf("             E->E*E\n");
-    printf("             E->(E)\n");
-    printf("             E->id\n");
+    printf("Format of 'if' statement\nExample:\n");
+    printf("if(a<b) then(s=a);\n");
+    printf("if(a<b)then(s=a) else (s=b);\n\n");
 
-    printf("\nEnter input string:\n");
-    fgets(a, sizeof(a), stdin);
+    printf("Enter the statement:\n");
 
-    a[strcspn(a, "\n")] = '\0';
-    n = strlen(a);
+    if (fgets(stmt, sizeof(stmt), stdin) == NULL)
+        return 1;
 
-    stk[0] = '\0';
+    stmt[strcspn(stmt, "\n")] = '\0';
 
-    printf("\nStack          Input                Action");
+    i = extract(stmt, 0, B);
 
-    for (i = 0; i < n; i++)
+    if (i == -1)
     {
-        if (a[i] == ' ')
-            continue;
-
-        if (a[i] == 'i' && a[i + 1] == 'd')
-        {
-            stk[++top] = 'i';
-            stk[++top] = 'd';
-            stk[top + 1] = '\0';
-
-            display("SHIFT id", i + 2);
-            i++;
-
-            check(i + 1);
-        }
-        else if (a[i] == '+' || a[i] == '*' ||
-                 a[i] == '(' || a[i] == ')')
-        {
-            stk[++top] = a[i];
-            stk[top + 1] = '\0';
-
-            display("SHIFT symbol", i + 1);
-
-            check(i + 1);
-        }
-        else
-        {
-            printf("\nInvalid input!");
-            return 0;
-        }
+        printf("Invalid statement\n");
+        return 1;
     }
 
-    if (top == 0 && stk[0] == 'E')
-        printf("\n\nInput string ACCEPTED\n");
+    i = extract(stmt, i + 1, S1);
+
+    if (i == -1)
+    {
+        printf("Invalid statement\n");
+        return 1;
+    }
+
+    while (stmt[i + 1] == ' ' || stmt[i + 1] == '\t')
+        i++;
+
+    if (stmt[i + 1] == ';' || stmt[i + 1] == '\0')
+    {
+        gen(B, S1, S2, flag);
+    }
     else
-        printf("\n\nInput string REJECTED\n");
+    {
+        flag = 1;
+
+        i = extract(stmt, i + 1, S2);
+
+        if (i == -1)
+        {
+            printf("Invalid statement\n");
+            return 1;
+        }
+
+        gen(B, S1, S2, flag);
+    }
 
     return 0;
 }
