@@ -1,27 +1,27 @@
- a Write a YACC Program to recognize the grammar (anb, n>= 10). 
 
- %{
+%{
     #include <stdio.h>
-    #include <ctype.h>
     #include <stdlib.h>
 
     int yylex(void);
     int yyerror(const char *s);
+    int count = 0;
 %}
 
 %token ta tb
 
 %%
-S
-    : T '\n' {
-        printf("Valid\n");
+S : T '\n' {
+        if (count >= 10)
+            printf("Valid\n");
+        else
+            printf("Invalid\n");
         exit(0);
     }
     ;
 
-T
-    :
-    | ta T tb
+T : ta T tb
+    | ta ta ta ta ta ta ta ta ta ta
     ;
 %%
 
@@ -32,8 +32,10 @@ int yylex(void)
     while ((c = getchar()) == ' ')
         ;
 
-    if (c == 'a')
+    if (c == 'a') {
+        count++;
         return ta;
+    }
 
     if (c == 'b')
         return tb;
@@ -49,6 +51,6 @@ int main(void)
 
 int yyerror(const char *s)
 {
-    printf("Error\n");
+    printf("Invalid\n");
     return 0;
 }
