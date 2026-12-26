@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -8,12 +9,10 @@ struct node
     struct node *right;
 };
 
-int reg = 1;
-struct node* newnode(char data, struct node *left,
-                     struct node *right)
+/* Create a new AST node */
+struct node* newnode(char data, struct node *left, struct node *right)
 {
-    struct node *p =
-        (struct node*)malloc(sizeof(struct node));
+    struct node *p = (struct node*)malloc(sizeof(struct node));
 
     p->data = data;
     p->left = left;
@@ -21,34 +20,38 @@ struct node* newnode(char data, struct node *left,
 
     return p;
 }
-int generate(struct node *root)
+
+/* Generate machine code */
+void generate(struct node *root)
 {
     if(root == NULL)
-        return 0;
+        return;
 
     if(root->left == NULL && root->right == NULL)
     {
-        int r = reg++;
-        printf("LOAD %c, R%d\n", root->data, r);
-        return r;
+        printf("LOAD %c\n", root->data);
+        return;
     }
 
-    int r1 = generate(root->left);
-    int r2 = generate(root->right);
+    generate(root->left);
+    printf("PUSH R1\n");
+
+    generate(root->right);
+    printf("STORE R2\n");
+
+    printf("POP R1\n");
 
     if(root->data == '+')
-        printf("ADD R%d, R%d\n", r1, r2);
+        printf("ADD R1, R2\n");
 
     else if(root->data == '-')
-        printf("SUB R%d, R%d\n", r1, r2);
+        printf("SUB R1, R2\n");
 
     else if(root->data == '*')
-        printf("MUL R%d, R%d\n", r1, r2);
+        printf("MUL R1, R2\n");
 
     else if(root->data == '/')
-        printf("DIV R%d, R%d\n", r1, r2);
-
-    return r1;
+        printf("DIV R1, R2\n");
 }
 
 int main()
@@ -74,10 +77,3 @@ int main()
 
     return 0;
 }
-
-
-o/p command :-
-save file as machinecode.c
-
-gcc machinecode.c -o machinecode
-./machinecode
