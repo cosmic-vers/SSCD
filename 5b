@@ -1,6 +1,5 @@
 %{
     #include <stdio.h>
-    #include <ctype.h>
 
     int yylex(void);
     int yyerror(const char *s);
@@ -10,14 +9,14 @@
 
 %%
 V
-    :
-    | ta ta ta ta ta ta ta ta ta ta p '\n' {
-        printf("Valid\n");
-    }
+    : ta ta ta ta ta ta ta ta ta ta p '\n'
+      {
+          printf("Valid\n");
+      }
     ;
 
 p
-    : ta p
+    : ta p tb
     | tb
     ;
 %%
