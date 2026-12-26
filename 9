@@ -12,14 +12,13 @@ int extract(char s[], int i, char d[])
     if (s[i] == '\0')
         return -1;
 
-    i++;
-
     while (s[i] != ')' && s[i] != '\0')
         d[k++] = s[i++];
 
     if (s[i] == '\0')
         return -1;
 
+    d[k++] = ')';
     d[k] = '\0';
 
     return i;
@@ -48,53 +47,39 @@ void gen(char B[], char S1[], char S2[], int e)
 int main()
 {
     char stmt[60], B[30], S1[30], S2[30];
-    int i, flag = 0;
+    int i = 2, flag = 0;
 
     printf("Format of 'if' statement\nExample:\n");
     printf("if(a<b) then(s=a);\n");
     printf("if(a<b)then(s=a) else (s=b);\n\n");
-
     printf("Enter the statement:\n");
 
-    if (fgets(stmt, sizeof(stmt), stdin) == NULL)
-        return 1;
+    scanf("%59[^\n]", stmt);
 
-    stmt[strcspn(stmt, "\n")] = '\0';
-
-    i = extract(stmt, 0, B);
+    i = extract(stmt, i, B);
 
     if (i == -1)
-    {
-        printf("Invalid statement\n");
         return 1;
-    }
 
-    i = extract(stmt, i + 1, S1);
+    i += 4;
+    i = extract(stmt, i, S1);
 
     if (i == -1)
-    {
-        printf("Invalid statement\n");
         return 1;
-    }
 
-    while (stmt[i + 1] == ' ' || stmt[i + 1] == '\t')
-        i++;
-
-    if (stmt[i + 1] == ';' || stmt[i + 1] == '\0')
+    if (stmt[i + 1] == ';')
     {
         gen(B, S1, S2, flag);
     }
     else
     {
         flag = 1;
+        i += 4;
 
-        i = extract(stmt, i + 1, S2);
+        i = extract(stmt, i, S2);
 
         if (i == -1)
-        {
-            printf("Invalid statement\n");
             return 1;
-        }
 
         gen(B, S1, S2, flag);
     }
